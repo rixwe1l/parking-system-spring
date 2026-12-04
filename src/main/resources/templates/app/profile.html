@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{app/fragments :: head('Smart Parking — Профиль')}"></head>
+<body>
+<div class="phone-frame">
+    <div class="screen-content">
+        <div class="top-switch">
+            <span>Ф4 · Персональный аккаунт</span>
+            <a href="/clients">Админка</a>
+        </div>
+
+        <h1 style="font-size:22px;margin-bottom:4px;">Персональный аккаунт</h1>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Ваши данные и доступ к парковке</p>
+
+        <div class="card" th:if="${client != null}">
+            <div style="font-size:12px;color:var(--muted);">ФИО</div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:10px;" th:text="${client.fullName}">Иванов Иван</div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+                <div>
+                    <div style="font-size:12px;color:var(--muted);">Телефон</div>
+                    <strong style="font-size:14px;" th:text="${client.phone}">+71234567890</strong>
+                </div>
+                <a class="btn-soft" th:href="@{/clients/{id}/edit(id=${client.id}, role='client')}">Изменить</a>
+            </div>
+        </div>
+
+        <div class="card badge-warn" style="border-radius:18px;" th:if="${client != null}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <strong style="font-size:14px;"
+                            th:text="'Нарушения: ' + ${client.violationCount} + '/3'">Нарушения: 0/3</strong>
+                    <div style="font-size:12px;opacity:0.9;margin-top:2px;">Контроль правил парковки</div>
+                </div>
+                <span class="badge" th:text="${client.status != null ? client.status.name : 'Обычный'}">Обычный</span>
+            </div>
+        </div>
+
+        <div class="card" th:if="${client != null}">
+            <strong style="font-size:15px;display:block;margin-bottom:10px;">Льготы и статус</strong>
+            <a class="btn-soft" style="width:100%;"
+               th:href="@{/app/profile(clientId=${client.id}, modal='benefit')}">
+                Добавить льготу (Ф5)
+            </a>
+        </div>
+
+        <div class="card" th:if="${client != null}">
+            <strong style="font-size:15px;display:block;margin-bottom:10px;">Платёжная карта</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:14px;font-weight:600;">•••• 4589</span>
+                <a class="btn-soft" th:href="@{/app/profile(clientId=${client.id}, modal='card')}">
+                    Сменить карту (Ф6)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальный диалог Ф5: Добавить льготу -->
+    <div th:if="${modal == 'benefit' && client != null}"
+         style="position:fixed;inset:0;background:rgba(2,6,23,0.72);display:grid;place-items:center;padding:16px;z-index:50;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;width:100%;max-width:380px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 style="font-size:18px;">Добавить льготу</h2>
+                <a th:href="@{/app/profile(clientId=${client.id})}" style="text-decoration:none;color:var(--muted);font-size:18px;font-weight:700;">×</a>
+            </div>
+            <form th:action="@{/app/profile/benefit}" method="post">
+                <input type="hidden" name="clientId" th:value="${client.id}">
+                <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:#cbd5e1;">Тип статуса / льготы</label>
+                <select name="benefitType" style="width:100%;padding:10px;margin-bottom:14px;">
+                    <option th:each="st : ${statuses}" th:value="${st.name}" th:text="${st.name}">Льготник</option>
+                </select>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <a class="btn-soft" th:href="@{/app/profile(clientId=${client.id})}">Отмена</a>
+                    <button type="submit" class="btn-accent" style="padding:10px;">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальный диалог Ф6: Добавить / Сменить карту -->
+    <div th:if="${modal == 'card' && client != null}"
+         style="position:fixed;inset:0;background:rgba(2,6,23,0.72);display:grid;place-items:center;padding:16px;z-index:50;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;width:100%;max-width:380px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 style="font-size:18px;">Добавить / Сменить карту</h2>
+                <a th:href="@{/app/profile(clientId=${client.id})}" style="text-decoration:none;color:var(--muted);font-size:18px;font-weight:700;">×</a>
+            </div>
+            <form onsubmit="event.preventDefault(); window.location.href='/app/profile?clientId=' + this.dataset.cid;"
+                  th:attr="data-cid=${client.id}">
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#cbd5e1;">Номер карты</label>
+                    <input type="text" placeholder="0000 0000 0000 0000" style="width:100%;padding:10px;">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#cbd5e1;">Срок действия</label>
+                        <input type="text" placeholder="MM/YY" style="width:100%;padding:10px;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#cbd5e1;">CVV</label>
+                        <input type="password" placeholder="•••" style="width:100%;padding:10px;">
+                    </div>
+                </div>
+                <button type="submit" class="btn-accent">Сохранить карту</button>
+            </form>
+        </div>
+    </div>
+
+    <nav th:replace="~{app/fragments :: bottomNav('profile', ${client != null ? client.id : null})}"></nav>
+</div>
+</body>
+</html>

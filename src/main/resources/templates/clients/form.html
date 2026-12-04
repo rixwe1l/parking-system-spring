@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${client.id == null ? 'Smart Parking — Регистрация' : 'Smart Parking — Редактирование'}">Форма</title>
+    <style>
+        :root {
+            --bg: #0f141c;
+            --surface: #171f2b;
+            --surface-2: #0f1722;
+            --border: #2c3a4f;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --danger: #f87171;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px 16px;
+        }
+        .form-card {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+        .field { margin-bottom: 16px; }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .hint {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .error {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            color: var(--danger);
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        .btn {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #08121e;
+        }
+        .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+        .btn-secondary {
+            background: #1e293b;
+            color: var(--text);
+            border-color: var(--border);
+        }
+    </style>
+</head>
+<body>
+<div class="form-card">
+    <h1 th:text="${client.id == null ? 'Регистрация клиента' : 'Редактирование клиента'}">Форма</h1>
+    <p class="subtitle">Заполните данные профиля и выберите статус доступа</p>
+
+    <form th:action="@{/clients}" th:object="${client}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <input type="hidden" name="role" th:value="${role}">
+
+        <div class="field">
+            <label for="fullName">ФИО</label>
+            <input id="fullName" type="text" th:field="*{fullName}" placeholder="Иванов Иван Иванович">
+            <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+        </div>
+
+        <div class="field">
+            <label for="phone">Номер телефона</label>
+            <input id="phone"
+                   type="text"
+                   th:field="*{phone}"
+                   placeholder="+71234567890"
+                   maxlength="12"
+                   pattern="^\+7\d{10}$">
+            <span class="hint">Строго формат +71234567890 (12 символов)</span>
+            <span class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+        </div>
+
+        <div class="field">
+            <label for="status">Статус клиента</label>
+            <select id="status" th:field="*{status}">
+                <option value="">-- Выберите статус --</option>
+                <option th:each="st : ${statuses}"
+                        th:value="${st.id}"
+                        th:text="${st.name}">Обычный</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="violationCount">Количество нарушений</label>
+            <input id="violationCount" type="number" th:field="*{violationCount}" min="0">
+            <span class="error" th:if="${#fields.hasErrors('violationCount')}" th:errors="*{violationCount}"></span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a th:href="${role == 'client' && client.id != null ? '/clients/portal?id=' + client.id : '/clients?role=' + role}"
+               class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

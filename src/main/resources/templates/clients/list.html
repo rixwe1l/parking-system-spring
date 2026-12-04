@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking — Клиенты</title>
+    <style>
+        :root {
+            --bg: #0f141c;
+            --surface: #171f2b;
+            --surface-2: #1e293b;
+            --border: #2c3a4f;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px 16px;
+        }
+        .app-shell {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        .topbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 16px;
+        }
+        .brand h1 { font-size: 18px; font-weight: 700; }
+        .brand p { font-size: 13px; color: var(--muted); }
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #08121e;
+        }
+        .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+        .btn-ghost {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn-ghost:hover { border-color: var(--accent); }
+        .btn-active {
+            background: var(--accent);
+            color: #08121e;
+            border-color: var(--accent);
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.14);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+        .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+        .client-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .client-name { font-size: 16px; font-weight: 700; }
+        .client-phone { font-size: 13px; color: var(--muted); margin-top: 2px; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            background: var(--surface-2);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .badge-vip {
+            color: #fde047;
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+        .badge-blacklist {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+        .meta-row strong { color: var(--text); }
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            padding: 36px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div class="topbar">
+        <div class="brand">
+            <div class="brand-badge">SP</div>
+            <div>
+                <h1>Smart Parking</h1>
+                <p>Модуль учёта клиентов — режим: <strong th:text="${role == 'client' ? 'Клиент' : 'Админ'}">Админ</strong></p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a class="btn btn-sm"
+               th:classappend="${role != 'client'} ? ' btn-active' : ' btn-ghost'"
+               th:href="@{/clients(role='admin')}">Админ</a>
+            <a class="btn btn-sm"
+               th:classappend="${role == 'client'} ? ' btn-active' : ' btn-ghost'"
+               th:href="@{/clients(role='client')}">Клиент</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/clients/new(role=${role})}">+ Новый клиент</a>
+            <a class="btn btn-ghost btn-sm" th:href="@{/clients/export/excel}">Скачать Excel</a>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(clients)}">
+        Клиентов пока нет. Нажмите «+ Новый клиент», чтобы добавить первую запись.
+    </div>
+
+    <div class="cards-grid" th:unless="${#lists.isEmpty(clients)}">
+        <div class="client-card" th:each="client : ${clients}">
+            <div class="card-top">
+                <div>
+                    <div class="client-name" th:text="${client.fullName}">Иванов Иван</div>
+                    <div class="client-phone" th:text="${client.phone}">+71234567890</div>
+                </div>
+                <span class="badge"
+                      th:classappend="${client.status != null && client.status.name == 'VIP'} ? ' badge-vip' : (${client.status != null && client.status.name == 'Чёрный список'} ? ' badge-blacklist' : '')"
+                      th:text="${client.status != null ? client.status.name : 'Без статуса'}">Обычный</span>
+            </div>
+
+            <div class="meta-row">
+                <span>Нарушений: <strong th:text="${client.violationCount}">0</strong></span>
+                <span>ID: <strong th:text="${client.id}">1</strong></span>
+            </div>
+
+            <div class="card-actions">
+                <a class="btn btn-ghost btn-sm" th:href="@{/clients/{id}(id=${client.id}, role=${role})}">Просмотр</a>
+                <a class="btn btn-ghost btn-sm" th:href="@{/clients/{id}/edit(id=${client.id}, role=${role})}">Изменить</a>
+                <form th:action="@{/clients/{id}/delete(id=${client.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

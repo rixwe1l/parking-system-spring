@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{app/fragments :: head('Smart Parking — Главная')}"></head>
+<body>
+<div class="phone-frame">
+    <div class="screen-content">
+        <div class="top-switch">
+            <span>Ф2 · Главная</span>
+            <a href="/clients">Админка</a>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+            <div>
+                <div style="font-size:12px;color:var(--muted);">Клиент</div>
+                <strong style="font-size:17px;" th:text="${client != null ? client.fullName : 'Гость'}">Иванов Иван</strong>
+                <div style="font-size:12px;color:var(--muted);" th:text="${client != null ? client.phone : '+71234567890'}">+71234567890</div>
+            </div>
+            <span class="badge"
+                  th:classappend="${client != null && client.status != null && client.status.name == 'VIP'} ? ' badge-vip' : ''"
+                  th:text="${client != null && client.status != null ? client.status.name : 'Обычный'}">VIP</span>
+        </div>
+
+        <form th:action="@{/app/home}" method="get" style="display:flex;gap:8px;margin-bottom:14px;width:100%;">
+            <select name="clientId" style="flex:1 1 auto;min-width:0;width:100%;padding:8px 10px;">
+                <option th:each="c : ${clients}" th:value="${c.id}"
+                        th:selected="${client != null && client.id == c.id}"
+                        th:text="${c.fullName + ' (' + c.phone + ')'}">Клиент</option>
+            </select>
+            <button type="submit" class="btn-soft" style="flex:0 0 auto;white-space:nowrap;">Сменить</button>
+        </form>
+
+        <!-- Карта парковки -->
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <strong style="font-size:16px;">Карта парковки</strong>
+                <span class="badge">6 свободно</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-2);padding:4px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:600;border:1px solid var(--border);">
+                <a th:href="@{/app/home(clientId=${client != null ? client.id : null}, floor=1)}"
+                   th:style="${floor == 1} ? 'background:var(--accent);color:#08121e;text-align:center;padding:7px;border-radius:8px;text-decoration:none;' : 'color:var(--muted);text-align:center;padding:7px;text-decoration:none;'">Этаж 1</a>
+                <a th:href="@{/app/home(clientId=${client != null ? client.id : null}, floor=2)}"
+                   th:style="${floor == 2} ? 'background:var(--accent);color:#08121e;text-align:center;padding:7px;border-radius:8px;text-decoration:none;' : 'color:var(--muted);text-align:center;padding:7px;text-decoration:none;'">Этаж 2</a>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;font-size:11px;text-align:center;margin-bottom:10px;">
+                <div style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;border-radius:8px;padding:6px 2px;"><strong>01</strong><br>P</div>
+                <div style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;border-radius:8px;padding:6px 2px;"><strong>02</strong><br>P</div>
+                <div style="background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:6px 2px;"><strong>03</strong><br>Занято</div>
+                <div style="background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;border-radius:8px;padding:6px 2px;"><strong>04</strong><br>VIP</div>
+                <div style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);color:#fde68a;border-radius:8px;padding:6px 2px;"><strong>05</strong><br>Льгота</div>
+                <div style="background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.4);color:#d8b4fe;border-radius:8px;padding:6px 2px;"><strong>06</strong><br>Абон.</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);">Свободно · Занято · VIP · Льгота · Абонементы</div>
+        </div>
+
+        <!-- Управление доступом -->
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <strong style="font-size:16px;">Управление доступом</strong>
+                <span style="font-size:12px;color:var(--accent);font-weight:600;">● В сети</span>
+            </div>
+            <button type="button" class="btn-accent" style="margin-bottom:10px;" onclick="alert('Команда на открытие въездного шлагбаума отправлена')">
+                Открыть шлагбаум (Въезд) ↑
+            </button>
+            <button type="button" class="btn-soft" style="width:100%;padding:12px;" onclick="alert('Команда на открытие выездного шлагбаума отправлена')">
+                Открыть шлагбаум (Выезд) ↓
+            </button>
+        </div>
+
+        <!-- VIP болларды -->
+        <div class="card" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong>VIP болларды</strong>
+                <span class="badge badge-vip">VIP</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">● Сейчас подняты</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="btn-soft" onclick="alert('Болларды опущены')">↓ Опустить</button>
+                <button type="button" class="btn-soft" onclick="alert('Болларды подняты')">↑ Поднять</button>
+            </div>
+        </div>
+    </div>
+
+    <nav th:replace="~{app/fragments :: bottomNav('home', ${client != null ? client.id : null})}"></nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking — Кабинет клиента</title>
+    <style>
+        :root {
+            --bg: #0f141c;
+            --surface: #171f2b;
+            --surface-2: #0f1722;
+            --border: #2c3a4f;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px 16px;
+        }
+        .app-shell { max-width: 640px; margin: 0 auto; }
+        .topbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #1e293b;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-active {
+            background: var(--accent);
+            color: #08121e;
+            border-color: var(--accent);
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 16px;
+        }
+        .switcher-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        select {
+            flex: 1;
+            min-width: 190px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 14px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(44, 58, 79, 0.55);
+            font-size: 14px;
+        }
+        .row span:first-child { color: var(--muted); }
+        .hint { font-size: 12px; color: var(--muted); margin-top: 12px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div class="topbar">
+        <div>
+            <strong>Smart Parking</strong>
+            <div style="font-size: 12px; color: var(--muted);">Режим: Клиент</div>
+        </div>
+        <a class="btn" th:href="@{/clients(role='admin')}">Админка</a>
+    </div>
+
+    <div class="card">
+        <h2 style="font-size: 16px;">Выбор аккаунта клиента</h2>
+        <form class="switcher-form" th:action="@{/clients/portal}" method="get">
+            <select name="id" onchange="this.form.submit()">
+                <option th:each="c : ${clients}"
+                        th:value="${c.id}"
+                        th:selected="${selectedClient != null && selectedClient.id == c.id}"
+                        th:text="${c.fullName + ' (' + c.phone + ')'}">Клиент</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="card" th:if="${selectedClient != null}">
+        <h1 style="font-size: 20px; margin-bottom: 4px;" th:text="${selectedClient.fullName}">ФИО</h1>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;"
+           th:text="${selectedClient.status != null ? 'Статус доступа: ' + selectedClient.status.name : 'Статус не назначен'}">Статус</p>
+
+        <div class="row">
+            <span>Телефон</span>
+            <strong th:text="${selectedClient.phone}">+71234567890</strong>
+        </div>
+        <div class="row">
+            <span>Нарушений на парковке</span>
+            <strong th:text="${selectedClient.violationCount}">0</strong>
+        </div>
+        <div class="row">
+            <span>Дата регистрации</span>
+            <strong th:text="${selectedClient.registeredAt != null ? #temporals.format(selectedClient.registeredAt, 'dd.MM.yyyy HH:mm') : '—'}">—</strong>
+        </div>
+
+        <p class="hint">В режиме клиента доступны просмотр своего профиля, переход в мобильное приложение и редактирование данных.</p>
+        <div class="actions">
+            <a class="btn btn-active" th:href="@{/app/home(clientId=${selectedClient.id})}">Открыть Главную</a>
+            <a class="btn" th:href="@{/app/profile(clientId=${selectedClient.id})}">Открыть Профиль</a>
+            <a class="btn" th:href="@{/clients/{id}/edit(id=${selectedClient.id}, role='client')}">Редактировать данные</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
